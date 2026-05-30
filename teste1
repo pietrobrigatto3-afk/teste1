@@ -1,0 +1,165 @@
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- Interface Principal
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KzinHubFinalFixed"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game:GetService("CoreGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 260, 0, 310)
+mainFrame.Position = UDim2.new(0.5, -130, 0.5, -155)
+mainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Parent = screenGui
+
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Color = Color3.fromRGB(255, 0, 0)
+uiStroke.Thickness = 2
+uiStroke.Parent = mainFrame
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
+
+-- Barra Superior
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 35)
+topBar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+topBar.Parent = mainFrame
+Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 10)
+
+local title = Instance.new("TextLabel")
+title.Text = "INS: cxxv.snow | DC: 5pcd"
+title.Size = UDim2.new(1, -70, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.TextColor3 = Color3.fromRGB(255, 0, 0)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 10
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = topBar
+
+-- Controles
+local closeBtn = Instance.new("TextButton")
+closeBtn.Text = "X"
+closeBtn.Size = UDim2.new(0, 25, 0, 25)
+closeBtn.Position = UDim2.new(1, -30, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Parent = topBar
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
+
+local minBtn = Instance.new("TextButton")
+minBtn.Text = "-"
+minBtn.Size = UDim2.new(0, 25, 0, 25)
+minBtn.Position = UDim2.new(1, -60, 0, 5)
+minBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minBtn.Parent = topBar
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 5)
+
+local container = Instance.new("Frame")
+container.Size = UDim2.new(1, 0, 1, -35)
+container.Position = UDim2.new(0, 0, 0, 35)
+container.BackgroundTransparency = 1
+container.Parent = mainFrame
+
+-- Criar Botões
+local function createButton(name, text, pos)
+    local btn = Instance.new("TextButton")
+    btn.Text = text
+    btn.Size = UDim2.new(0, 230, 0, 40)
+    btn.Position = pos
+    btn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    btn.TextColor3 = Color3.fromRGB(180, 180, 180)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 13
+    btn.Parent = container
+    Instance.new("UIStroke", btn).Color = Color3.fromRGB(60, 0, 0)
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    return btn
+end
+
+local btnSpin = createButton("Spin", "LuckySpin | bronze 2", UDim2.new(0.5, -115, 0, 15))
+local btnHab = createButton("Hab", "habilidade | prata 2", UDim2.new(0.5, -115, 0, 65))
+local btnYen = createButton("Yen", "Yen | bronze 3", UDim2.new(0.5, -115, 0, 115))
+local btnAll = createButton("All", "Coletar todos juntos", UDim2.new(0.5, -115, 0, 165))
+
+-- Lógica
+local states = {spin = false, hab = false, yen = false, all = false}
+
+local function invoke(id)
+    pcall(function()
+        local args = { [1] = id }
+        game:GetService("ReplicatedStorage").Packages._Index:FindFirstChild("sleitnick_knit@1.7.0").knit.Services.SeasonService.RF.RequestRankedReward:InvokeServer(unpack(args))
+    end)
+end
+
+-- LuckySpin
+btnSpin.MouseButton1Click:Connect(function()
+    states.spin = not states.spin
+    btnSpin.Text = states.spin and "luckySpinActive | bronze 2" or "LuckySpin | bronze 2"
+    btnSpin.BackgroundColor3 = states.spin and Color3.fromRGB(100, 0, 0) or Color3.fromRGB(20, 20, 20)
+    task.spawn(function() while states.spin do invoke(1) task.wait(1) end end)
+end)
+
+-- Habilidade
+btnHab.MouseButton1Click:Connect(function()
+    states.hab = not states.hab
+    btnHab.Text = states.hab and "HabilidadeActive | prata 2" or "habilidade | prata 2"
+    btnHab.BackgroundColor3 = states.hab and Color3.fromRGB(100, 0, 0) or Color3.fromRGB(20, 20, 20)
+    task.spawn(function() while states.hab do invoke(4) task.wait(1) end end)
+end)
+
+-- Yen
+btnYen.MouseButton1Click:Connect(function()
+    states.yen = not states.yen
+    btnYen.Text = states.yen and "YenActive | bronze 3" or "Yen | bronze 3"
+    btnYen.BackgroundColor3 = states.yen and Color3.fromRGB(100, 0, 0) or Color3.fromRGB(20, 20, 20)
+    task.spawn(function() while states.yen do invoke(2) task.wait(1) end end)
+end)
+
+-- COLETAR TODOS (ORDEM: Lucky 1 -> Habilidade 4 -> Yen 2)
+btnAll.MouseButton1Click:Connect(function()
+    states.all = not states.all
+    btnAll.Text = states.all and "ColetarTodosActive" or "Coletar todos juntos"
+    btnAll.BackgroundColor3 = states.all and Color3.fromRGB(100, 0, 0) or Color3.fromRGB(20, 20, 20)
+    if states.all then 
+        task.spawn(function()
+            while states.all do
+                invoke(1) task.wait(0.7) if not states.all then break end
+                invoke(4) task.wait(0.7) if not states.all then break end
+                invoke(2) task.wait(0.7)
+            end
+        end)
+    end
+end)
+
+-- Arrastar e Minimizar
+local isMinimized = false
+minBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    container.Visible = not isMinimized
+    mainFrame:TweenSize(isMinimized and UDim2.new(0, 260, 0, 35) or UDim2.new(0, 260, 0, 310), "Out", "Quad", 0.3, true)
+end)
+closeBtn.MouseButton1Click:Connect(function() screenGui:Destroy() end)
+
+local dragging, dragStart, startPos
+topBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
